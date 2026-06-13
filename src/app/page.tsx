@@ -1,219 +1,196 @@
 "use client";
 
-import { motion } from "framer-motion";
 import Link from "next/link";
 import { rfps, customers, pipelineTrend, getBandColor } from "@/lib/data";
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  AreaChart, Area, Cell,
+} from "recharts";
 
 const kpis = [
-  { label: "Total RFPs", value: "47", sub: "All time", icon: "📄" },
-  { label: "Under Review", value: "12", sub: "Active pipeline", icon: "🔎" },
-  { label: "Avg Risk Score", value: "64", sub: "Portfolio average", icon: "📈" },
-  { label: "Knockout Rate", value: "18%", sub: "RFPs with knockouts", icon: "⚠️" },
+  { label: "Total RFPs", value: "47", sub: "All time" },
+  { label: "Under Review", value: "12", sub: "Active pipeline" },
+  { label: "Avg Risk Score", value: "64", sub: "Portfolio average" },
+  { label: "Knockout Rate", value: "18%", sub: "RFPs with knockouts" },
 ];
 
-const riskDist = { green: 22, amber: 16, red: 9 };
-const total = riskDist.green + riskDist.amber + riskDist.red;
+const riskDistData = [
+  { name: "Pipeline", green: 22, amber: 16, red: 9 },
+];
+
+const heatmapData = customers.map(c => ({
+  name: c.name,
+  green: c.band === "Green" ? c.rfpCount : Math.floor(c.rfpCount * 0.3),
+  amber: c.band === "Amber" ? c.rfpCount : Math.floor(c.rfpCount * 0.2),
+  red: c.band === "Red" ? c.rfpCount : Math.floor(c.rfpCount * 0.1),
+}));
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+function ChartTooltip({ active, payload, label }: any) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="rounded-md border border-[var(--faint)] bg-[var(--background)] px-3 py-2 shadow-lg">
+      <p className="text-[12px] font-medium text-[var(--foreground)] mb-1">{label}</p>
+      {payload.map((p: any) => (
+        <p key={p.dataKey} className="text-[12px] text-[var(--muted)]">
+          <span className="inline-block w-2 h-2 rounded-full mr-1.5" style={{ backgroundColor: p.color }} />
+          {p.dataKey}: {p.value}
+        </p>
+      ))}
+    </div>
+  );
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */
 
 export default function Dashboard() {
-  const maxTrend = Math.max(...pipelineTrend.map((t) => t.count));
-
   return (
-    <div className="p-6 lg:p-10 max-w-7xl mx-auto space-y-8">
-      {/* Header */}
-      <div>
-        <h1 className="font-serif text-3xl font-bold text-white">Pipeline Dashboard</h1>
-        <p className="text-slate-400 mt-1">Real-time overview of your RFP evaluation pipeline</p>
-      </div>
+    <div>
+      <h1 className="text-[16px] font-semibold tracking-tight mb-6">Pipeline Dashboard</h1>
 
       {/* KPI Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {kpis.map((kpi, i) => (
-          <motion.div
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
+        {kpis.map((kpi) => (
+          <div
             key={kpi.label}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.1 }}
-            className="bg-navy-800 rounded-xl p-6 border border-navy-700"
+            className="rounded-lg border border-[var(--faint)] bg-[var(--surface)] p-4 flex flex-col gap-1"
           >
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-2xl">{kpi.icon}</span>
-              <span className="text-xs text-slate-500 uppercase tracking-wider">{kpi.sub}</span>
+            <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--muted)]">
+              {kpi.label}
             </div>
-            <div className="text-3xl font-bold text-white">{kpi.value}</div>
-            <div className="text-sm text-slate-400 mt-1">{kpi.label}</div>
-          </motion.div>
+            <div className="text-[22px] font-semibold tracking-tight text-[var(--foreground)]">
+              {kpi.value}
+            </div>
+            <div className="text-[12px] text-[var(--muted)]">{kpi.sub}</div>
+          </div>
         ))}
       </div>
 
       {/* Risk Distribution */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.4 }}
-        className="bg-navy-800 rounded-xl p-6 border border-navy-700"
-      >
-        <h2 className="font-serif text-lg font-semibold text-white mb-4">Risk Distribution</h2>
-        <div className="flex items-center gap-4 mb-3">
-          <div className="flex-1 h-8 rounded-full overflow-hidden flex">
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: `${(riskDist.green / total) * 100}%` }}
-              transition={{ duration: 1, delay: 0.5 }}
-              className="h-full bg-risk-green"
-            />
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: `${(riskDist.amber / total) * 100}%` }}
-              transition={{ duration: 1, delay: 0.7 }}
-              className="h-full bg-risk-amber"
-            />
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: `${(riskDist.red / total) * 100}%` }}
-              transition={{ duration: 1, delay: 0.9 }}
-              className="h-full bg-risk-red"
-            />
-          </div>
+      <div className="rounded-lg border border-[var(--faint)] bg-[var(--surface)] p-4 mb-6">
+        <h2 className="text-[14px] font-semibold mb-4">Risk Distribution</h2>
+        <div className="h-16">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={riskDistData} layout="vertical" barSize={28}>
+              <XAxis type="number" hide />
+              <YAxis type="category" dataKey="name" hide />
+              <Tooltip content={<ChartTooltip />} />
+              <Bar dataKey="green" stackId="a" fill="#22C55E" radius={[4, 0, 0, 4]} />
+              <Bar dataKey="amber" stackId="a" fill="#F59E0B" />
+              <Bar dataKey="red" stackId="a" fill="#EF4444" radius={[0, 4, 4, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
         </div>
-        <div className="flex gap-6 text-sm">
-          <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-risk-green" />
-            <span className="text-slate-400">Green: {riskDist.green}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-risk-amber" />
-            <span className="text-slate-400">Amber: {riskDist.amber}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-risk-red" />
-            <span className="text-slate-400">Red: {riskDist.red}</span>
-          </div>
+        <div className="flex gap-6 mt-3 text-[12px] text-[var(--muted)]">
+          <span className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-[#22C55E]" /> Green: 22
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-[#F59E0B]" /> Amber: 16
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-[#EF4444]" /> Red: 9
+          </span>
         </div>
-      </motion.div>
+      </div>
+
+      {/* Pipeline Trend */}
+      <div className="rounded-lg border border-[var(--faint)] bg-[var(--surface)] p-4 mb-6">
+        <h2 className="text-[14px] font-semibold mb-4">Pipeline Trend — Monthly Inbound</h2>
+        <div className="h-52">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={pipelineTrend}>
+              <defs>
+                <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#6366F1" stopOpacity={0.3} />
+                  <stop offset="100%" stopColor="#6366F1" stopOpacity={0.02} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--faint)" />
+              <XAxis dataKey="month" tick={{ fontSize: 11, fill: "var(--muted)" }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 11, fill: "var(--muted)" }} axisLine={false} tickLine={false} width={24} />
+              <Tooltip content={<ChartTooltip />} />
+              <Area type="monotone" dataKey="count" stroke="#6366F1" strokeWidth={2} fill="url(#areaGrad)" />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
 
       <div className="grid lg:grid-cols-2 gap-6">
         {/* Recent RFPs Table */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
-          className="bg-navy-800 rounded-xl border border-navy-700 overflow-hidden"
-        >
-          <div className="p-6 border-b border-navy-700">
-            <h2 className="font-serif text-lg font-semibold text-white">Recent RFPs</h2>
+        <div className="rounded-lg border border-[var(--faint)] bg-[var(--surface)] overflow-hidden">
+          <div className="px-4 py-3 border-b border-[var(--faint)]">
+            <h2 className="text-[14px] font-semibold">Recent RFPs</h2>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-[13px]">
               <thead>
-                <tr className="border-b border-navy-700 text-slate-500 text-xs uppercase tracking-wider">
-                  <th className="text-left p-4">Customer</th>
-                  <th className="text-left p-4">Project</th>
-                  <th className="text-center p-4">Score</th>
-                  <th className="text-center p-4">Status</th>
-                  <th className="text-right p-4">Date</th>
+                <tr className="border-b border-[var(--faint)]">
+                  <th className="text-left py-2 px-4 text-[11px] font-medium uppercase tracking-wider text-[var(--muted)]">Customer</th>
+                  <th className="text-left py-2 px-4 text-[11px] font-medium uppercase tracking-wider text-[var(--muted)]">Project</th>
+                  <th className="text-center py-2 px-4 text-[11px] font-medium uppercase tracking-wider text-[var(--muted)]">Score</th>
+                  <th className="text-center py-2 px-4 text-[11px] font-medium uppercase tracking-wider text-[var(--muted)]">Status</th>
                 </tr>
               </thead>
               <tbody>
-                {rfps.slice(0, 8).map((rfp, i) => (
-                  <motion.tr
+                {rfps.slice(0, 8).map((rfp) => (
+                  <tr
                     key={rfp.id}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.6 + i * 0.05 }}
-                    className="border-b border-navy-700/50 hover:bg-navy-700/30 transition-colors cursor-pointer"
+                    className="border-b border-[var(--faint)] last:border-0 hover:bg-[var(--background)]/50 transition-colors"
                   >
-                    <td className="p-4">
-                      <Link href={rfp.findings.length > 0 ? `/assessment/${rfp.id}` : "#"} className="text-white font-medium hover:text-accent-light transition-colors">
+                    <td className="py-2.5 px-4 font-medium">
+                      <Link
+                        href={rfp.findings.length > 0 ? `/assessment/${rfp.id}` : "#"}
+                        className="hover:underline"
+                      >
                         {rfp.customerName}
                       </Link>
                     </td>
-                    <td className="p-4 text-slate-400 max-w-[200px] truncate">{rfp.project}</td>
-                    <td className="p-4 text-center">
+                    <td className="py-2.5 px-4 text-[var(--muted)] max-w-[180px] truncate">{rfp.project}</td>
+                    <td className="py-2.5 px-4 text-center">
                       <span className="inline-flex items-center gap-1.5">
                         <span
-                          className="w-2.5 h-2.5 rounded-full"
+                          className="w-1.5 h-1.5 rounded-full inline-block"
                           style={{ backgroundColor: getBandColor(rfp.band) }}
                         />
-                        <span className="text-white font-medium">{rfp.compositeScore}</span>
+                        <span className="font-medium">{rfp.compositeScore}</span>
                       </span>
                     </td>
-                    <td className="p-4 text-center">
-                      <span className={`text-xs px-2 py-1 rounded-full ${
+                    <td className="py-2.5 px-4 text-center">
+                      <span className={`text-[11px] px-2 py-0.5 rounded-md ${
                         rfp.status === "Reviewed"
-                          ? "bg-risk-green/15 text-risk-green"
+                          ? "bg-[#22C55E]/10 text-[#22C55E]"
                           : rfp.status === "Under Review"
-                          ? "bg-risk-amber/15 text-risk-amber"
-                          : "bg-accent/15 text-accent-light"
+                          ? "bg-[#F59E0B]/10 text-[#F59E0B]"
+                          : "bg-[#6366F1]/10 text-[#6366F1]"
                       }`}>
                         {rfp.status}
                       </span>
                     </td>
-                    <td className="p-4 text-right text-slate-500">{rfp.date}</td>
-                  </motion.tr>
+                  </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </motion.div>
+        </div>
 
         {/* Customer Risk Heatmap */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-          className="bg-navy-800 rounded-xl border border-navy-700 p-6"
-        >
-          <h2 className="font-serif text-lg font-semibold text-white mb-6">Customer Risk Heatmap</h2>
-          <div className="space-y-3">
-            {customers.map((c, i) => (
-              <motion.div
-                key={c.id}
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.7 + i * 0.08 }}
-                className="flex items-center gap-4"
-              >
-                <span className="text-sm text-slate-300 w-24 truncate">{c.name}</span>
-                <div className="flex-1 h-6 bg-navy-900 rounded-full overflow-hidden">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${c.avgRisk}%` }}
-                    transition={{ duration: 0.8, delay: 0.8 + i * 0.08 }}
-                    className="h-full rounded-full"
-                    style={{ backgroundColor: getBandColor(c.band) }}
-                  />
-                </div>
-                <span className="text-sm text-white font-medium w-10 text-right">{c.avgRisk}</span>
-                <span className="text-xs text-slate-500 w-16 text-right">{c.rfpCount} RFPs</span>
-              </motion.div>
-            ))}
+        <div className="rounded-lg border border-[var(--faint)] bg-[var(--surface)] p-4">
+          <h2 className="text-[14px] font-semibold mb-4">Customer Risk Heatmap</h2>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={heatmapData} layout="vertical" barSize={16}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--faint)" horizontal={false} />
+                <XAxis type="number" tick={{ fontSize: 11, fill: "var(--muted)" }} axisLine={false} tickLine={false} />
+                <YAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: "var(--muted)" }} axisLine={false} tickLine={false} width={72} />
+                <Tooltip content={<ChartTooltip />} />
+                <Bar dataKey="green" stackId="a" fill="#22C55E" radius={[0, 0, 0, 0]} />
+                <Bar dataKey="amber" stackId="a" fill="#F59E0B" />
+                <Bar dataKey="red" stackId="a" fill="#EF4444" radius={[0, 4, 4, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
           </div>
-        </motion.div>
-      </div>
-
-      {/* Pipeline Trend */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.8 }}
-        className="bg-navy-800 rounded-xl border border-navy-700 p-6"
-      >
-        <h2 className="font-serif text-lg font-semibold text-white mb-6">Pipeline Trend — Monthly Inbound Volume</h2>
-        <div className="flex items-end gap-2 h-40">
-          {pipelineTrend.map((m, i) => (
-            <div key={m.month} className="flex-1 flex flex-col items-center gap-2">
-              <motion.div
-                initial={{ height: 0 }}
-                animate={{ height: `${(m.count / maxTrend) * 100}%` }}
-                transition={{ duration: 0.6, delay: 0.9 + i * 0.05 }}
-                className="w-full bg-accent/60 rounded-t-md hover:bg-accent transition-colors cursor-default min-h-[4px]"
-                style={{ maxHeight: "100%" }}
-              />
-              <span className="text-[10px] text-slate-500">{m.month}</span>
-            </div>
-          ))}
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }

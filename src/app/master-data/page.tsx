@@ -7,52 +7,45 @@ import { masterDataRecords } from "@/lib/data";
 export default function MasterDataPage() {
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
 
-  // Group records by RFP
-  const grouped = masterDataRecords.reduce<Record<string, typeof masterDataRecords>>((acc, r) => {
-    if (!acc[r.rfpId]) acc[r.rfpId] = [];
-    acc[r.rfpId].push(r);
-    return acc;
-  }, {});
-
   const validationIcon = (status: string) => {
     switch (status) {
-      case "Validated": return <span className="text-risk-green">✓</span>;
-      case "Fuzzy": return <span className="text-risk-amber">◐</span>;
-      case "Conflict": return <span className="text-risk-red">✗</span>;
+      case "Validated": return <span className="text-[#22C55E]">✓</span>;
+      case "Fuzzy": return <span className="text-[#F59E0B]">◐</span>;
+      case "Conflict": return <span className="text-[#EF4444]">✗</span>;
       default: return null;
     }
   };
 
   const validationColor = (status: string) => {
     switch (status) {
-      case "Validated": return "text-risk-green";
-      case "Fuzzy": return "text-risk-amber";
-      case "Conflict": return "text-risk-red";
-      default: return "text-slate-400";
+      case "Validated": return "text-[#22C55E]";
+      case "Fuzzy": return "text-[#F59E0B]";
+      case "Conflict": return "text-[#EF4444]";
+      default: return "text-[var(--muted)]";
     }
   };
 
   return (
-    <div className="p-6 lg:p-10 max-w-6xl mx-auto space-y-8">
+    <div className="max-w-6xl mx-auto space-y-6">
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="font-serif text-3xl font-bold text-white">Master Data Export</h1>
-          <p className="text-slate-400 mt-1">Structured records extracted from analyzed RFPs</p>
+          <h1 className="text-[16px] font-semibold tracking-tight">Master Data Export</h1>
+          <p className="text-[13px] text-[var(--muted)] mt-1">Structured records extracted from analyzed RFPs</p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex gap-2">
           <div className="relative group">
-            <button className="px-4 py-2 bg-navy-700 text-slate-400 rounded-lg text-sm cursor-not-allowed">
+            <button className="px-3 py-1.5 rounded-md bg-[var(--surface)] border border-[var(--faint)] text-[var(--muted)] text-[13px] cursor-not-allowed">
               Export to CSV
             </button>
-            <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-navy-900 border border-navy-600 rounded-lg px-3 py-1.5 text-xs text-slate-400 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+            <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-[var(--background)] border border-[var(--faint)] rounded-md px-3 py-1.5 text-[11px] text-[var(--muted)] whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-lg">
               Coming Phase 2
             </div>
           </div>
           <div className="relative group">
-            <button className="px-4 py-2 bg-navy-700 text-slate-400 rounded-lg text-sm cursor-not-allowed">
+            <button className="px-3 py-1.5 rounded-md bg-[var(--surface)] border border-[var(--faint)] text-[var(--muted)] text-[13px] cursor-not-allowed">
               Stage for ERP
             </button>
-            <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-navy-900 border border-navy-600 rounded-lg px-3 py-1.5 text-xs text-slate-400 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+            <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-[var(--background)] border border-[var(--faint)] rounded-md px-3 py-1.5 text-[11px] text-[var(--muted)] whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-lg">
               Coming Phase 2
             </div>
           </div>
@@ -60,80 +53,68 @@ export default function MasterDataPage() {
       </div>
 
       {/* Summary stats */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-3 gap-3">
         {[
-          { label: "Total Records", value: masterDataRecords.length, color: "text-white" },
-          { label: "Validated Fields", value: masterDataRecords.filter(r => r.validationStatus === "Validated").length, color: "text-risk-green" },
-          { label: "Needs Attention", value: masterDataRecords.filter(r => r.validationStatus !== "Validated").length, color: "text-risk-amber" },
-        ].map((stat, i) => (
-          <motion.div
+          { label: "Total Records", value: masterDataRecords.length, color: "var(--foreground)" },
+          { label: "Validated Fields", value: masterDataRecords.filter(r => r.validationStatus === "Validated").length, color: "#22C55E" },
+          { label: "Needs Attention", value: masterDataRecords.filter(r => r.validationStatus !== "Validated").length, color: "#F59E0B" },
+        ].map((stat) => (
+          <div
             key={stat.label}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.1 }}
-            className="bg-navy-800 rounded-xl border border-navy-700 p-5"
+            className="rounded-lg border border-[var(--faint)] bg-[var(--surface)] p-4 flex flex-col gap-1"
           >
-            <div className={`text-2xl font-bold ${stat.color}`}>{stat.value}</div>
-            <div className="text-sm text-slate-500 mt-1">{stat.label}</div>
-          </motion.div>
+            <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--muted)]">{stat.label}</div>
+            <div className="text-[22px] font-semibold tracking-tight" style={{ color: stat.color }}>{stat.value}</div>
+          </div>
         ))}
       </div>
 
       {/* Records table */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3 }}
-        className="bg-navy-800 rounded-xl border border-navy-700 overflow-hidden"
-      >
-        <table className="w-full text-sm">
+      <div className="rounded-lg border border-[var(--faint)] bg-[var(--surface)] overflow-hidden">
+        <table className="w-full text-[13px]">
           <thead>
-            <tr className="border-b border-navy-700 text-xs uppercase tracking-wider text-slate-500">
-              <th className="text-left p-4">Customer</th>
-              <th className="text-left p-4">Project</th>
-              <th className="text-left p-4">Field</th>
-              <th className="text-left p-4">Value</th>
-              <th className="text-center p-4">Confidence</th>
-              <th className="text-center p-4">Validation</th>
-              <th className="text-center p-4">Source</th>
+            <tr className="border-b border-[var(--faint)]">
+              <th className="text-left py-2 px-4 text-[11px] font-medium uppercase tracking-wider text-[var(--muted)]">Customer</th>
+              <th className="text-left py-2 px-4 text-[11px] font-medium uppercase tracking-wider text-[var(--muted)]">Project</th>
+              <th className="text-left py-2 px-4 text-[11px] font-medium uppercase tracking-wider text-[var(--muted)]">Field</th>
+              <th className="text-left py-2 px-4 text-[11px] font-medium uppercase tracking-wider text-[var(--muted)]">Value</th>
+              <th className="text-center py-2 px-4 text-[11px] font-medium uppercase tracking-wider text-[var(--muted)]">Confidence</th>
+              <th className="text-center py-2 px-4 text-[11px] font-medium uppercase tracking-wider text-[var(--muted)]">Validation</th>
+              <th className="text-center py-2 px-4 text-[11px] font-medium uppercase tracking-wider text-[var(--muted)]">Source</th>
             </tr>
           </thead>
           <tbody>
-            {masterDataRecords.map((record, i) => (
+            {masterDataRecords.map((record) => (
               <>
-                <motion.tr
+                <tr
                   key={record.id}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.35 + i * 0.03 }}
-                  className="border-b border-navy-700/50 hover:bg-navy-700/20 transition-colors cursor-pointer"
+                  className="border-b border-[var(--faint)] last:border-0 hover:bg-[var(--background)]/50 transition-colors cursor-pointer"
                   onClick={() => setExpandedRow(expandedRow === record.id ? null : record.id)}
                 >
-                  <td className="p-4 text-white font-medium">{record.customerName}</td>
-                  <td className="p-4 text-slate-400 max-w-[160px] truncate">{record.project}</td>
-                  <td className="p-4 text-slate-300">{record.field}</td>
-                  <td className="p-4 text-white">{record.value}</td>
-                  <td className="p-4 text-center">
+                  <td className="py-2.5 px-4 font-medium">{record.customerName}</td>
+                  <td className="py-2.5 px-4 text-[var(--muted)] max-w-[150px] truncate">{record.project}</td>
+                  <td className="py-2.5 px-4 text-[var(--muted)]">{record.field}</td>
+                  <td className="py-2.5 px-4 text-[var(--foreground)]">{record.value}</td>
+                  <td className="py-2.5 px-4 text-center">
                     <div className="flex items-center justify-center gap-2">
-                      <div className="w-12 h-1.5 bg-navy-900 rounded-full overflow-hidden">
+                      <div className="w-12 h-1 bg-[var(--background)] rounded-full overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-accent"
+                          className="h-full rounded-full bg-[#6366F1]"
                           style={{ width: `${record.confidence}%` }}
                         />
                       </div>
-                      <span className="text-xs text-slate-500">{record.confidence}%</span>
+                      <span className="text-[11px] text-[var(--muted)]">{record.confidence}%</span>
                     </div>
                   </td>
-                  <td className="p-4 text-center">
-                    <span className={`inline-flex items-center gap-1.5 text-xs ${validationColor(record.validationStatus)}`}>
+                  <td className="py-2.5 px-4 text-center">
+                    <span className={`inline-flex items-center gap-1.5 text-[11px] ${validationColor(record.validationStatus)}`}>
                       {validationIcon(record.validationStatus)}
                       {record.validationStatus}
                     </span>
                   </td>
-                  <td className="p-4 text-center text-xs text-slate-500">{record.pageRef}</td>
-                </motion.tr>
+                  <td className="py-2.5 px-4 text-center text-[11px] text-[var(--muted)]">{record.pageRef}</td>
+                </tr>
 
-                {/* Expanded row */}
                 <AnimatePresence>
                   {expandedRow === record.id && (
                     <tr key={`${record.id}-expanded`}>
@@ -142,20 +123,20 @@ export default function MasterDataPage() {
                           initial={{ opacity: 0, height: 0 }}
                           animate={{ opacity: 1, height: "auto" }}
                           exit={{ opacity: 0, height: 0 }}
-                          className="bg-navy-900/50 p-5 border-b border-navy-700"
+                          className="bg-[var(--background)]/50 p-4 border-b border-[var(--faint)]"
                         >
-                          <div className="grid grid-cols-3 gap-6 text-sm">
+                          <div className="grid grid-cols-3 gap-6 text-[13px]">
                             <div>
-                              <h4 className="text-xs uppercase tracking-wider text-slate-500 mb-1">Source Document</h4>
-                              <p className="text-slate-300">{record.source}</p>
+                              <h4 className="text-[11px] uppercase tracking-wider text-[var(--muted)] mb-1">Source Document</h4>
+                              <p className="text-[var(--foreground)]">{record.source}</p>
                             </div>
                             <div>
-                              <h4 className="text-xs uppercase tracking-wider text-slate-500 mb-1">Page Reference</h4>
-                              <p className="text-slate-300">{record.pageRef}</p>
+                              <h4 className="text-[11px] uppercase tracking-wider text-[var(--muted)] mb-1">Page Reference</h4>
+                              <p className="text-[var(--foreground)]">{record.pageRef}</p>
                             </div>
                             <div>
-                              <h4 className="text-xs uppercase tracking-wider text-slate-500 mb-1">Provenance</h4>
-                              <p className="text-slate-300">
+                              <h4 className="text-[11px] uppercase tracking-wider text-[var(--muted)] mb-1">Provenance</h4>
+                              <p className="text-[var(--muted)]">
                                 Extracted from {record.source} at {record.pageRef} with {record.confidence}% confidence
                               </p>
                             </div>
@@ -169,13 +150,13 @@ export default function MasterDataPage() {
             ))}
           </tbody>
         </table>
-      </motion.div>
+      </div>
 
       {/* Legend */}
-      <div className="flex gap-6 text-xs text-slate-500">
-        <span className="flex items-center gap-1.5"><span className="text-risk-green">✓</span> Validated — matched to existing master data</span>
-        <span className="flex items-center gap-1.5"><span className="text-risk-amber">◐</span> Fuzzy — probable match, needs confirmation</span>
-        <span className="flex items-center gap-1.5"><span className="text-risk-red">✗</span> Conflict — differs from existing records</span>
+      <div className="flex gap-6 text-[11px] text-[var(--muted)]">
+        <span className="flex items-center gap-1.5"><span className="text-[#22C55E]">✓</span> Validated — matched to existing master data</span>
+        <span className="flex items-center gap-1.5"><span className="text-[#F59E0B]">◐</span> Fuzzy — probable match, needs confirmation</span>
+        <span className="flex items-center gap-1.5"><span className="text-[#EF4444]">✗</span> Conflict — differs from existing records</span>
       </div>
     </div>
   );

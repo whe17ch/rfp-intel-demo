@@ -10,8 +10,13 @@ type Tab = "findings" | "breakdown" | "source";
 function ScoreBadge({ score, band, size = "lg" }: { score: number; band: string; size?: "sm" | "lg" }) {
   const color = getBandColor(band as "Green" | "Amber" | "Red");
   return (
-    <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border ${size === "lg" ? "text-2xl font-bold" : "text-sm font-medium"}`} style={{ borderColor: color, color }}>
-      <span className="w-3 h-3 rounded-full" style={{ backgroundColor: color }} />
+    <div
+      className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg border ${
+        size === "lg" ? "text-[22px] font-semibold tracking-tight" : "text-[13px] font-medium"
+      }`}
+      style={{ borderColor: color, color }}
+    >
+      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: color }} />
       {score}
     </div>
   );
@@ -26,47 +31,47 @@ function FindingCard({ finding, index }: { finding: DimensionFinding; index: num
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.05 }}
-      className={`bg-navy-800 rounded-xl border overflow-hidden cursor-pointer transition-all duration-200 ${
-        finding.isKnockout ? "border-risk-red knockout-pulse" : "border-navy-700 hover:border-navy-600"
+      className={`rounded-lg border overflow-hidden cursor-pointer transition-all duration-200 bg-[var(--surface)] ${
+        finding.isKnockout ? "border-[#EF4444] knockout-pulse" : "border-[var(--faint)] hover:border-[var(--muted)]"
       }`}
       onClick={() => setExpanded(!expanded)}
     >
-      <div className="p-5">
+      <div className="p-4">
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1">
-            <div className="flex items-center gap-3 mb-2">
-              <span className="text-xs font-mono text-slate-500">{finding.dimensionId}</span>
-              <h3 className="text-white font-medium">{finding.dimensionName}</h3>
+            <div className="flex items-center gap-2 mb-1.5">
+              <span className="text-[11px] font-mono text-[var(--muted)]">{finding.dimensionId}</span>
+              <h3 className="text-[13px] font-medium text-[var(--foreground)]">{finding.dimensionName}</h3>
               {finding.isKnockout && (
                 <motion.span
                   animate={{ scale: [1, 1.05, 1] }}
                   transition={{ repeat: Infinity, duration: 2 }}
-                  className="text-xs px-2 py-0.5 rounded bg-risk-red/20 text-risk-red font-bold"
+                  className="text-[11px] px-2 py-0.5 rounded-md bg-[#EF4444]/15 text-[#EF4444] font-bold"
                 >
                   ⚠ KNOCKOUT
                 </motion.span>
               )}
-              <span className={`text-xs px-2 py-0.5 rounded ${
-                finding.status === "Found" ? "bg-accent/15 text-accent-light" :
-                finding.status === "Silent" ? "bg-risk-amber/15 text-risk-amber" :
-                "bg-slate-500/15 text-slate-400"
+              <span className={`text-[11px] px-2 py-0.5 rounded-md ${
+                finding.status === "Found" ? "bg-[#6366F1]/10 text-[#6366F1]" :
+                finding.status === "Silent" ? "bg-[#F59E0B]/10 text-[#F59E0B]" :
+                "bg-[var(--faint)] text-[var(--muted)]"
               }`}>
                 {finding.status}
               </span>
             </div>
-            <p className="text-sm text-slate-300 leading-relaxed">{finding.extractedValue}</p>
+            <p className="text-[13px] text-[var(--muted)] leading-relaxed">{finding.extractedValue}</p>
           </div>
-          <div className="flex flex-col items-end gap-2">
-            <div className="text-xl font-bold" style={{ color }}>{finding.subScore}</div>
-            <div className="w-20 h-1.5 bg-navy-900 rounded-full overflow-hidden">
+          <div className="flex flex-col items-end gap-1.5">
+            <div className="text-[18px] font-semibold tracking-tight" style={{ color }}>{finding.subScore}</div>
+            <div className="w-16 h-1 bg-[var(--background)] rounded-full overflow-hidden">
               <motion.div
                 initial={{ width: 0 }}
                 animate={{ width: `${finding.confidence}%` }}
                 transition={{ duration: 0.8, delay: index * 0.05 }}
-                className="h-full rounded-full bg-accent"
+                className="h-full rounded-full bg-[#6366F1]"
               />
             </div>
-            <span className="text-[10px] text-slate-500">{finding.confidence}% conf.</span>
+            <span className="text-[10px] text-[var(--muted)]">{finding.confidence}% conf.</span>
           </div>
         </div>
       </div>
@@ -78,43 +83,38 @@ function FindingCard({ finding, index }: { finding: DimensionFinding; index: num
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className="border-t border-navy-700"
+            className="border-t border-[var(--faint)]"
           >
-            <div className="p-5 space-y-4">
-              {/* Source text */}
+            <div className="p-4 space-y-4">
               <div>
-                <h4 className="text-xs uppercase tracking-wider text-slate-500 mb-2">Source Text</h4>
-                <blockquote className="border-l-2 border-accent pl-4 py-2 bg-navy-900/50 rounded-r text-sm text-slate-300 italic leading-relaxed">
+                <h4 className="text-[11px] uppercase tracking-wider text-[var(--muted)] mb-2">Source Text</h4>
+                <blockquote className="border-l-2 border-[#6366F1] pl-4 py-2 bg-[var(--background)]/50 rounded-r text-[13px] text-[var(--muted)] italic leading-relaxed">
                   &ldquo;{finding.verbatimSource}&rdquo;
                 </blockquote>
-                <p className="text-xs text-slate-500 mt-1.5 flex items-center gap-1">
-                  <span>📄</span> {finding.pageRef}
-                </p>
+                <p className="text-[11px] text-[var(--muted)] mt-1.5">📄 {finding.pageRef}</p>
               </div>
 
-              {/* Deviation from standard */}
               {finding.companyStandard && (
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <h4 className="text-xs uppercase tracking-wider text-slate-500 mb-1">Company Standard</h4>
-                    <p className="text-sm text-slate-300">{finding.companyStandard}</p>
+                    <h4 className="text-[11px] uppercase tracking-wider text-[var(--muted)] mb-1">Company Standard</h4>
+                    <p className="text-[13px] text-[var(--muted)]">{finding.companyStandard}</p>
                   </div>
                   <div>
-                    <h4 className="text-xs uppercase tracking-wider text-slate-500 mb-1">Deviation</h4>
-                    <p className="text-sm" style={{ color: finding.band === "Green" ? "#22C55E" : finding.band === "Amber" ? "#F59E0B" : "#EF4444" }}>
+                    <h4 className="text-[11px] uppercase tracking-wider text-[var(--muted)] mb-1">Deviation</h4>
+                    <p className="text-[13px]" style={{ color: getBandColor(finding.band) }}>
                       {finding.deviation}
                     </p>
                   </div>
                 </div>
               )}
 
-              {/* Knockout reason */}
               {finding.isKnockout && finding.knockoutReason && (
-                <div className="bg-risk-red/10 border border-risk-red/30 rounded-lg p-4">
-                  <div className="flex items-center gap-2 text-risk-red font-medium text-sm mb-1">
-                    <span>⚠</span> Knockout Triggered
+                <div className="bg-[#EF4444]/5 border border-[#EF4444]/20 rounded-lg p-4">
+                  <div className="flex items-center gap-2 text-[#EF4444] font-medium text-[13px] mb-1">
+                    ⚠ Knockout Triggered
                   </div>
-                  <p className="text-sm text-slate-300">{finding.knockoutReason}</p>
+                  <p className="text-[13px] text-[var(--muted)]">{finding.knockoutReason}</p>
                 </div>
               )}
             </div>
@@ -134,34 +134,32 @@ function ScoreBreakdown({ findings }: { findings: DimensionFinding[] }) {
 
   return (
     <div className="space-y-6">
-      {/* Knockouts alert */}
       {knockouts.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-risk-red/10 border border-risk-red/30 rounded-xl p-6"
+          className="bg-[#EF4444]/5 border border-[#EF4444]/20 rounded-lg p-5"
         >
-          <h3 className="text-risk-red font-bold text-lg flex items-center gap-2 mb-3">
-            <span>⚠</span> {knockouts.length} Knockout{knockouts.length > 1 ? "s" : ""} Triggered
+          <h3 className="text-[#EF4444] font-semibold text-[14px] flex items-center gap-2 mb-3">
+            ⚠ {knockouts.length} Knockout{knockouts.length > 1 ? "s" : ""} Triggered
           </h3>
           <div className="space-y-2">
             {knockouts.map(k => (
-              <div key={k.dimensionId} className="flex items-center gap-3 text-sm">
-                <span className="font-mono text-risk-red">{k.dimensionId}</span>
-                <span className="text-slate-300">{k.dimensionName}</span>
-                <span className="text-slate-500">—</span>
-                <span className="text-risk-red">{k.knockoutReason}</span>
+              <div key={k.dimensionId} className="flex items-center gap-3 text-[13px]">
+                <span className="font-mono text-[#EF4444]">{k.dimensionId}</span>
+                <span className="text-[var(--muted)]">{k.dimensionName}</span>
+                <span className="text-[var(--faint)]">—</span>
+                <span className="text-[#EF4444]">{k.knockoutReason}</span>
               </div>
             ))}
           </div>
-          <div className="mt-4 pt-4 border-t border-risk-red/20 text-sm text-slate-400">
-            Weighted score: <span className="text-white font-medium">{weightedScore}</span> → After knockouts: <span className="text-risk-red font-bold">Capped at RED (34)</span>
+          <div className="mt-4 pt-3 border-t border-[#EF4444]/10 text-[12px] text-[var(--muted)]">
+            Weighted score: <span className="text-[var(--foreground)] font-medium">{weightedScore}</span> → After knockouts: <span className="text-[#EF4444] font-semibold">Capped at RED (34)</span>
           </div>
         </motion.div>
       )}
 
-      {/* Dimension bars */}
-      <div className="space-y-3">
+      <div className="space-y-2">
         {findings.map((f, i) => {
           const dim = dimensions.find(d => d.id === f.dimensionId);
           const color = getBandColor(f.band);
@@ -173,9 +171,9 @@ function ScoreBreakdown({ findings }: { findings: DimensionFinding[] }) {
               transition={{ delay: i * 0.04 }}
               className="flex items-center gap-3"
             >
-              <span className="font-mono text-xs text-slate-500 w-8">{f.dimensionId}</span>
-              <span className="text-sm text-slate-300 w-44 truncate">{f.dimensionName}</span>
-              <div className="flex-1 h-5 bg-navy-900 rounded-full overflow-hidden relative">
+              <span className="font-mono text-[11px] text-[var(--muted)] w-8">{f.dimensionId}</span>
+              <span className="text-[13px] text-[var(--muted)] w-44 truncate">{f.dimensionName}</span>
+              <div className="flex-1 h-4 bg-[var(--background)] rounded-full overflow-hidden">
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${f.subScore}%` }}
@@ -184,20 +182,19 @@ function ScoreBreakdown({ findings }: { findings: DimensionFinding[] }) {
                   style={{ backgroundColor: color }}
                 />
               </div>
-              <span className="text-sm font-medium w-8 text-right" style={{ color }}>{f.subScore}</span>
-              <span className="text-[10px] text-slate-500 w-12 text-right">w:{dim?.weight}%</span>
+              <span className="text-[13px] font-medium w-8 text-right" style={{ color }}>{f.subScore}</span>
+              <span className="text-[11px] text-[var(--muted)] w-12 text-right">w:{dim?.weight}%</span>
             </motion.div>
           );
         })}
       </div>
 
-      {/* Composite */}
       {knockouts.length === 0 && (
-        <div className="bg-navy-800 rounded-xl border border-navy-700 p-6 text-sm">
-          <span className="text-slate-400">Composite calculation:</span>
-          <span className="text-white font-medium ml-2">Weighted score: {weightedScore}</span>
-          <span className="text-slate-500 mx-2">→</span>
-          <span className="text-risk-green font-bold">Score: {weightedScore} (Green)</span>
+        <div className="rounded-lg border border-[var(--faint)] bg-[var(--surface)] p-4 text-[13px]">
+          <span className="text-[var(--muted)]">Composite calculation:</span>
+          <span className="text-[var(--foreground)] font-medium ml-2">Weighted score: {weightedScore}</span>
+          <span className="text-[var(--muted)] mx-2">→</span>
+          <span className="text-[#22C55E] font-semibold">Score: {weightedScore} (Green)</span>
         </div>
       )}
     </div>
@@ -219,13 +216,13 @@ function SourceDocument({ findings }: { findings: DimensionFinding[] }) {
   ];
 
   return (
-    <div className="bg-navy-800 rounded-xl border border-navy-700 p-8">
+    <div className="rounded-lg border border-[var(--faint)] bg-[var(--surface)] p-6">
       <div className="max-w-3xl mx-auto">
-        <div className="text-center mb-8 pb-6 border-b border-navy-700">
-          <h3 className="font-serif text-xl text-white">General Conditions of Contract</h3>
-          <p className="text-sm text-slate-500 mt-1">Simulated document view • Extracted clauses highlighted</p>
+        <div className="text-center mb-6 pb-4 border-b border-[var(--faint)]">
+          <h3 className="text-[16px] font-semibold text-[var(--foreground)]">General Conditions of Contract</h3>
+          <p className="text-[12px] text-[var(--muted)] mt-1">Simulated document view • Extracted clauses highlighted</p>
         </div>
-        <div className="space-y-6 font-serif text-slate-300 leading-relaxed">
+        <div className="space-y-5 text-[var(--muted)] leading-relaxed">
           {contractClauses.map((clause, i) => (
             <motion.div
               key={i}
@@ -233,11 +230,11 @@ function SourceDocument({ findings }: { findings: DimensionFinding[] }) {
               animate={{ opacity: 1 }}
               transition={{ delay: i * 0.05 }}
             >
-              <h4 className="text-white font-bold text-sm mb-2 uppercase tracking-wider">{clause.section}</h4>
-              <p className={`text-sm leading-7 ${clause.highlight ? "bg-yellow-500/10 border-l-2 border-yellow-500/50 pl-4 py-2 rounded-r cursor-pointer hover:bg-yellow-500/15 transition-colors" : ""}`}>
+              <h4 className="text-[var(--foreground)] font-semibold text-[11px] mb-2 uppercase tracking-wider">{clause.section}</h4>
+              <p className={`text-[13px] leading-7 ${clause.highlight ? "bg-[#F59E0B]/5 border-l-2 border-[#F59E0B]/40 pl-4 py-2 rounded-r cursor-pointer hover:bg-[#F59E0B]/10 transition-colors" : ""}`}>
                 {clause.text}
                 {clause.highlight && (
-                  <span className="block text-[10px] text-yellow-500/70 mt-1 font-sans">
+                  <span className="block text-[10px] text-[#F59E0B]/70 mt-1">
                     📌 Linked to: {clause.highlight.dimensionId} {clause.highlight.dimensionName}
                   </span>
                 )}
@@ -257,9 +254,8 @@ export default function AssessmentPage() {
 
   if (!rfp) {
     return (
-      <div className="p-10 text-center text-slate-400">
-        <p className="text-2xl mb-2">🔍</p>
-        <p>Assessment not found</p>
+      <div className="py-20 text-center text-[var(--muted)]">
+        <p className="text-[14px]">Assessment not found</p>
       </div>
     );
   }
@@ -272,39 +268,39 @@ export default function AssessmentPage() {
   ];
 
   return (
-    <div className="p-6 lg:p-10 max-w-6xl mx-auto space-y-8">
+    <div className="max-w-6xl mx-auto space-y-6">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+        className="flex flex-col lg:flex-row lg:items-center justify-between gap-4"
       >
         <div>
-          <div className="flex items-center gap-3 mb-2">
-            <h1 className="font-serif text-2xl lg:text-3xl font-bold text-white">{rfp.customerName}</h1>
-            <span className="w-3 h-3 rounded-full" style={{ backgroundColor: bandColor }} />
+          <div className="flex items-center gap-3 mb-1">
+            <h1 className="text-[16px] font-semibold tracking-tight text-[var(--foreground)]">{rfp.customerName}</h1>
+            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: bandColor }} />
           </div>
-          <p className="text-slate-400">{rfp.project}</p>
-          <div className="flex items-center gap-4 mt-2 text-xs text-slate-500">
-            <span>📄 {rfp.documentCount} docs • {rfp.pageCount} pages</span>
-            <span>🌐 {rfp.language}</span>
-            <span>💰 {rfp.contractValue}</span>
-            <span>📅 {rfp.date}</span>
+          <p className="text-[13px] text-[var(--muted)]">{rfp.project}</p>
+          <div className="flex items-center gap-4 mt-1.5 text-[11px] text-[var(--muted)]">
+            <span>{rfp.documentCount} docs • {rfp.pageCount} pages</span>
+            <span>{rfp.language}</span>
+            <span>{rfp.contractValue}</span>
+            <span>{rfp.date}</span>
           </div>
         </div>
         <ScoreBadge score={rfp.compositeScore} band={rfp.band} />
       </motion.div>
 
       {/* Tabs */}
-      <div className="flex gap-1 bg-navy-800 p-1 rounded-lg border border-navy-700 w-fit">
+      <div className="flex gap-0.5 bg-[var(--surface)] p-0.5 rounded-lg border border-[var(--faint)] w-fit">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`px-5 py-2 rounded-md text-sm transition-all duration-200 ${
+            className={`px-4 py-1.5 rounded-md text-[13px] transition-all duration-200 ${
               activeTab === tab.id
-                ? "bg-accent text-white font-medium"
-                : "text-slate-400 hover:text-white hover:bg-navy-700"
+                ? "bg-[var(--foreground)] text-[var(--background)] font-medium"
+                : "text-[var(--muted)] hover:text-[var(--foreground)]"
             }`}
           >
             {tab.label}
@@ -320,7 +316,7 @@ export default function AssessmentPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="space-y-3"
+            className="space-y-2"
           >
             {rfp.findings.map((f, i) => (
               <FindingCard key={f.dimensionId} finding={f} index={i} />

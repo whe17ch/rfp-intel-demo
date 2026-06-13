@@ -9,32 +9,31 @@ interface PipelineStep {
   label: string;
   processingText: string;
   resultText: string;
-  icon: string;
 }
 
 const pipelineSteps: PipelineStep[] = [
   {
-    id: "classify", label: "Document Classification", icon: "📑",
+    id: "classify", label: "Document Classification",
     processingText: "Classifying documents...",
     resultText: "3 documents identified: Main RFP, T&C Annex, Technical Specification",
   },
   {
-    id: "ocr", label: "OCR Processing", icon: "👁️",
+    id: "ocr", label: "OCR Processing",
     processingText: "Running OCR...",
     resultText: "47 pages processed, 2 flagged for manual review",
   },
   {
-    id: "language", label: "Language Detection", icon: "🌐",
+    id: "language", label: "Language Detection",
     processingText: "Detecting language...",
     resultText: "Swedish (primary), English (T&C annex)",
   },
   {
-    id: "extract", label: "Clause Extraction", icon: "🔬",
+    id: "extract", label: "Clause Extraction",
     processingText: "Extracting clauses...",
     resultText: "12 risk dimensions analyzed — 10 found, 1 silent, 1 absent",
   },
   {
-    id: "score", label: "Risk Scoring", icon: "📊",
+    id: "score", label: "Risk Scoring",
     processingText: "Scoring...",
     resultText: "Composite score: 78 — Band: Green — No knockouts triggered",
   },
@@ -75,10 +74,8 @@ export default function IntakePage() {
       }
 
       setCurrentStep(stepIndex);
-
       const delay = stepIndex === 3 ? 2500 : stepIndex === 4 ? 2000 : 1500;
 
-      // Show findings during extraction step
       if (stepIndex === 3) {
         setShowFindings(true);
         extractedFindings.forEach((_, fi) => {
@@ -86,7 +83,6 @@ export default function IntakePage() {
         });
       }
 
-      // Animate score during scoring step
       if (stepIndex === 4) {
         const scoreTarget = 78;
         const steps = 30;
@@ -107,10 +103,10 @@ export default function IntakePage() {
   }, [processing]);
 
   return (
-    <div className="p-6 lg:p-10 max-w-4xl mx-auto space-y-8">
+    <div className="max-w-4xl mx-auto space-y-6">
       <div>
-        <h1 className="font-serif text-3xl font-bold text-white">RFP Intake</h1>
-        <p className="text-slate-400 mt-1">Upload an RFP package for automated analysis</p>
+        <h1 className="text-[16px] font-semibold tracking-tight">RFP Intake</h1>
+        <p className="text-[13px] text-[var(--muted)] mt-1">Upload an RFP package for automated analysis</p>
       </div>
 
       {/* Drop Zone */}
@@ -118,28 +114,32 @@ export default function IntakePage() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         onClick={startProcessing}
-        className={`border-2 border-dashed rounded-2xl p-12 text-center cursor-pointer transition-all duration-300 ${
+        className={`border-2 border-dashed rounded-lg p-12 text-center cursor-pointer transition-all duration-300 ${
           processing
-            ? "border-accent/50 bg-accent/5"
-            : "border-navy-600 hover:border-accent/50 hover:bg-navy-800/50"
+            ? "border-[#6366F1]/50 bg-[#6366F1]/5"
+            : "border-[var(--faint)] hover:border-[var(--muted)] hover:bg-[var(--surface)]"
         }`}
       >
         {!processing ? (
-          <div className="space-y-4">
-            <div className="text-5xl">📄</div>
+          <div className="space-y-3">
+            <svg className="mx-auto h-10 w-10 text-[var(--muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+            </svg>
             <div>
-              <p className="text-lg text-white font-medium">Drop RFP documents here</p>
-              <p className="text-sm text-slate-500 mt-1">PDF, DOCX, or scanned documents • Up to 100MB</p>
+              <p className="text-[13px] font-medium text-[var(--foreground)]">Drop RFP documents here</p>
+              <p className="text-[12px] text-[var(--muted)] mt-1">PDF, DOCX, or scanned documents • Up to 100MB</p>
             </div>
-            <button className="mt-4 px-6 py-2.5 bg-accent text-white rounded-lg text-sm font-medium hover:bg-accent-light transition-colors">
+            <button className="mt-3 px-5 py-2 rounded-md bg-[var(--foreground)] text-[var(--background)] text-[13px] font-medium hover:opacity-80 transition-opacity">
               Select Files or Click to Demo
             </button>
           </div>
         ) : (
           <div className="space-y-2">
-            <div className="text-4xl">⚙️</div>
-            <p className="text-white font-medium">Processing: Karolinska_Ventilation_RFP_2024.pdf</p>
-            <p className="text-xs text-slate-500">3 files • 47 pages • 4.2 MB</p>
+            <svg className="mx-auto h-8 w-8 text-[var(--muted)] animate-spin" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182M2.985 19.644l3.181-3.182" />
+            </svg>
+            <p className="text-[13px] font-medium text-[var(--foreground)]">Processing: Karolinska_Ventilation_RFP_2024.pdf</p>
+            <p className="text-[11px] text-[var(--muted)]">3 files • 47 pages • 4.2 MB</p>
           </div>
         )}
       </motion.div>
@@ -150,7 +150,7 @@ export default function IntakePage() {
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
-            className="space-y-3"
+            className="space-y-2"
           >
             {pipelineSteps.map((step, i) => {
               const isActive = currentStep === i && !completedSteps.includes(step.id);
@@ -163,37 +163,36 @@ export default function IntakePage() {
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: isWaiting ? 0.3 : 1, x: 0 }}
                   transition={{ delay: i * 0.1 }}
-                  className={`bg-navy-800 rounded-xl border p-5 transition-all duration-300 ${
+                  className={`rounded-lg border p-4 transition-all duration-300 ${
                     isActive
-                      ? "border-accent"
+                      ? "border-[#6366F1] bg-[var(--surface)]"
                       : isCompleted
-                      ? "border-risk-green/30"
-                      : "border-navy-700"
+                      ? "border-[#22C55E]/30 bg-[var(--surface)]"
+                      : "border-[var(--faint)] bg-[var(--surface)]"
                   }`}
                 >
-                  <div className="flex items-center gap-4">
-                    <div className="text-2xl">{step.icon}</div>
+                  <div className="flex items-center gap-3">
                     <div className="flex-1">
                       <div className="flex items-center gap-3">
-                        <span className="text-white font-medium">{step.label}</span>
+                        <span className="text-[13px] font-medium text-[var(--foreground)]">{step.label}</span>
                         {isActive && (
                           <motion.div
                             animate={{ rotate: 360 }}
                             transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
-                            className="w-4 h-4 border-2 border-accent border-t-transparent rounded-full"
+                            className="w-3.5 h-3.5 border-2 border-[#6366F1] border-t-transparent rounded-full"
                           />
                         )}
                         {isCompleted && (
                           <motion.span
                             initial={{ scale: 0 }}
                             animate={{ scale: 1 }}
-                            className="text-risk-green text-lg"
+                            className="text-[#22C55E] text-[13px] font-bold"
                           >
                             ✓
                           </motion.span>
                         )}
                       </div>
-                      <p className="text-sm text-slate-400 mt-0.5">
+                      <p className="text-[12px] text-[var(--muted)] mt-0.5">
                         {isActive ? step.processingText : isCompleted ? step.resultText : "Waiting..."}
                       </p>
                     </div>
@@ -201,19 +200,19 @@ export default function IntakePage() {
 
                   {/* Extracted findings during extraction step */}
                   {step.id === "extract" && showFindings && (
-                    <div className="mt-4 pl-12 space-y-2">
+                    <div className="mt-3 pl-0 space-y-1.5">
                       {extractedFindings.map((f, fi) => (
                         <motion.div
                           key={f.dim}
                           initial={{ opacity: 0, y: 10 }}
                           animate={{ opacity: fi < visibleFindings ? 1 : 0, y: fi < visibleFindings ? 0 : 10 }}
-                          className="flex items-center gap-3 text-sm"
+                          className="flex items-center gap-3 text-[12px]"
                         >
-                          <span className="text-accent-light font-mono text-xs">{f.dim.split(" ")[0]}</span>
-                          <span className="text-slate-300">{f.dim.split(" ").slice(1).join(" ")}</span>
-                          <span className="text-slate-500">→</span>
-                          <span className="text-white">{f.value}</span>
-                          <span className="text-xs text-slate-500 ml-auto">{f.confidence}%</span>
+                          <span className="text-[#6366F1] font-mono text-[11px]">{f.dim.split(" ")[0]}</span>
+                          <span className="text-[var(--muted)]">{f.dim.split(" ").slice(1).join(" ")}</span>
+                          <span className="text-[var(--faint)]">→</span>
+                          <span className="text-[var(--foreground)]">{f.value}</span>
+                          <span className="text-[11px] text-[var(--muted)] ml-auto">{f.confidence}%</span>
                         </motion.div>
                       ))}
                     </div>
@@ -221,12 +220,12 @@ export default function IntakePage() {
 
                   {/* Score animation during scoring step */}
                   {step.id === "score" && isActive && (
-                    <div className="mt-4 pl-12">
+                    <div className="mt-3">
                       <div className="flex items-center gap-4">
-                        <span className="text-4xl font-bold text-white">{scoreValue}</span>
-                        <div className="flex-1 h-3 bg-navy-900 rounded-full overflow-hidden">
+                        <span className="text-[22px] font-semibold tracking-tight text-[var(--foreground)]">{scoreValue}</span>
+                        <div className="flex-1 h-2 bg-[var(--background)] rounded-full overflow-hidden">
                           <motion.div
-                            className="h-full rounded-full bg-risk-green"
+                            className="h-full rounded-full bg-[#22C55E]"
                             style={{ width: `${(scoreValue / 100) * 100}%` }}
                           />
                         </div>
@@ -243,23 +242,23 @@ export default function IntakePage() {
                 <motion.div
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="bg-navy-800 rounded-xl border border-risk-green/30 p-8 text-center"
+                  className="rounded-lg border border-[#22C55E]/30 bg-[var(--surface)] p-6 text-center"
                 >
                   <motion.div
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ type: "spring", stiffness: 200, damping: 15 }}
-                    className="text-5xl mb-4"
+                    className="text-[#22C55E] text-3xl mb-3"
                   >
-                    ✅
+                    ✓
                   </motion.div>
-                  <h3 className="text-xl font-semibold text-white">Analysis Complete</h3>
-                  <p className="text-slate-400 mt-2">
-                    Risk assessment generated • Score: <span className="text-risk-green font-bold">78</span> • Band: <span className="text-risk-green">Green</span>
+                  <h3 className="text-[14px] font-semibold text-[var(--foreground)]">Analysis Complete</h3>
+                  <p className="text-[12px] text-[var(--muted)] mt-1">
+                    Score: <span className="text-[#22C55E] font-semibold">78</span> • Band: <span className="text-[#22C55E]">Green</span>
                   </p>
                   <Link
                     href="/assessment/skanska-ventilation-2024"
-                    className="inline-flex items-center gap-2 mt-6 px-6 py-3 bg-accent text-white rounded-lg font-medium hover:bg-accent-light transition-colors"
+                    className="inline-flex items-center gap-2 mt-4 px-5 py-2 rounded-md bg-[var(--foreground)] text-[var(--background)] text-[13px] font-medium hover:opacity-80 transition-opacity"
                   >
                     View Assessment →
                   </Link>
